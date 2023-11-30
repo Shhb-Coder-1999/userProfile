@@ -18,4 +18,8 @@ import { jwtConstants } from './constants';
   controllers: [AuthController],
   exports: [AuthService],
 })
+<<<<<<< Updated upstream
 export class AuthModule {}
+=======
+export class AuthModule {}
+>>>>>>> Stashed changes
