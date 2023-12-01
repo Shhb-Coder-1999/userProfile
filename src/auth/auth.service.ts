@@ -1,14 +1,9 @@
-<<<<<<< Updated upstream
-
-import { BadRequestException, ConflictException, Injectable, UnauthorizedException } from '@nestjs/common';
-=======
 import {
   BadRequestException,
   ConflictException,
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
->>>>>>> Stashed changes
 import { UsersService } from '../users/users.service';
 import { JwtService } from '@nestjs/jwt';
 
@@ -43,12 +38,8 @@ export class AuthService {
     if (pass == confirm) {
       const newUser = { username, password: this.#encrypt(pass) };
       const tmpResult = await this.usersService.register(newUser);
-<<<<<<< Updated upstream
-      const payload = { username: tmpResult.username };
-=======
       const access_token =  await this.jwtService.signAsync(newUser);
       const payload = { username: tmpResult.username, access_token };
->>>>>>> Stashed changes
       return payload;
     }
     throw new BadRequestException(); // confirmation doesn't matched
