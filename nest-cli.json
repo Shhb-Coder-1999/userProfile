@@ -3,13 +3,9 @@
   "collection": "@nestjs/schematics",
   "sourceRoot": "src",
   "compilerOptions": {
-<<<<<<< Updated upstream
-    "deleteOutDir": true
-=======
     "deleteOutDir": true,
     "assets": [
       {"include": "../config/*.yaml", "outDir": "./dist/config"}
     ]
->>>>>>> Stashed changes
   }
 }
