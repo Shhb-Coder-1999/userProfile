@@ -12,4 +12,13 @@ export class UsersService {
   async findOne(username: string): Promise<User | undefined> {
     return this.userModel.findOne({ username: username }).exec();
   }
+  attachChartsInformation(userId: string, chartId: string, chartProperty: any) {
+    throw new Error('Method not implemented.');
+  }
+  getChartsInformation(userId: string, chartId: string) {
+    throw new Error('Method not implemented.');
+  }
+  getUsersAlgorithms(algorithmsId: string) {
+    throw new Error('Method not implemented.');
+  }
 }
