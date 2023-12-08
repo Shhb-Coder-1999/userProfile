@@ -21,7 +21,14 @@ export class UsersService {
       .findOneAndUpdate(
         { username: userId },
         { $set: { charts: { [chartId]: chartProperty } } },
-        { upsert: true },
+        {
+          upsert: true,
+          projection: {
+            username: 1,
+            ['charts.' + chartId]: 1,
+            _id: 0,
+          },
+        },
       )
       .exec();
     return result;
