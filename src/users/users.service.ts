@@ -10,13 +10,31 @@ export class UsersService {
     return await this.userModel.create(userInformation);
   }
   async findOne(username: string): Promise<User | undefined> {
-    return this.userModel.findOne({ username: username }).exec();
+    return await this.userModel.findOne({ username: username }).exec();
   }
-  attachChartsInformation(userId: string, chartId: string, chartProperty: any) {
-    throw new Error('Method not implemented.');
+  async attachChartsInformation(
+    userId: string,
+    chartId: string,
+    chartProperty: any,
+  ) {
+    const result = await this.userModel
+      .findOneAndUpdate(
+        { username: userId },
+        { $set: { charts: { [chartId]: chartProperty } } },
+        { upsert: true },
+      )
+      .exec();
+    return result;
   }
-  getChartsInformation(userId: string, chartId: string) {
-    throw new Error('Method not implemented.');
+  async getChartsInformation(userId: string, chartId: string) {
+    const result = await this.userModel.findOne(
+      {
+        username: userId,
+        ['charts.' + chartId]: { $exists: true },
+      },
+      { username: 1, ['charts.' + chartId]: 1, _id: 0 },
+    );
+    return result;
   }
   getUsersAlgorithms(algorithmsId: string) {
     throw new Error('Method not implemented.');
