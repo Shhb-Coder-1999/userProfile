@@ -1,11 +1,26 @@
-import { Body, Controller, Get, Param, Patch, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Patch,
+  Put,
+  UseGuards,
+} from '@nestjs/common';
 import { UsersService } from './users.service';
 import { MustedIn } from '../auth/auth.mustedIn.guard';
+import { OwnerGuard } from 'src/auth/auth.owner.guard';
+import { AlgorithmService } from 'src/algorithm/algorithm.service';
+import { Algorithm } from 'src/algorithm/algorithm.schema';
 
 @Controller('users')
 @UseGuards(MustedIn)
 export class UsersController {
-  constructor(private userService: UsersService) {}
+  constructor(
+    private userService: UsersService,
+    private algorithmService: AlgorithmService,
+  ) {}
 
   @Patch(':userId/charts/:chartId')
   attachSetupToChart(
@@ -22,16 +37,54 @@ export class UsersController {
   }
 
   @Get(':userId/charts/:chartId')
-  chartInformation(@Param() params: Record<string, any>) {
+  async chartInformation(@Param() params: Record<string, any>) {
     const userId = params.userId;
     const chartId = params.chartId;
-    return this.userService.getChartsInformation(userId, chartId);
+    return await this.userService.getChartsInformation(userId, chartId);
   }
 
+  @UseGuards(OwnerGuard)
   @Get(':userId/algorithms/:algorithmId')
-  algorithmFlowChart(@Param() params: string[]) {
-    const userId = params[0];
-    const algorithmsId = params[1];
-    return this.userService.getUsersAlgorithms(algorithmsId);
+  async algorithmFlowChart(@Param() params: Record<string, any>) {
+    const userId = params.userId;
+    const algorithmId = params.algorithmId;
+    return await this.userService.getUserAlgorithm(userId, algorithmId);
+  }
+
+  @UseGuards(OwnerGuard)
+  @Get(':userId/algorithms/')
+  async getAlgorithmFlowChart(@Param() params: Record<string, any>) {
+    const userId = params.userId;
+    return await this.userService.getUsersAlgorithms(userId);
+  }
+
+  @UseGuards(OwnerGuard)
+  @Put(':userId/algorithms/:algorithmId')
+  async UpdateAlgorithmFlowChart(
+    @Param() params: Record<string, any>,
+    @Body() body: Algorithm,
+  ) {
+    const userId = params.userId;
+    const algorithmId = params.algorithmId;
+    const algorithm = body;
+    return await this.userService.updateUsersAlgorithm(
+      userId,
+      algorithmId,
+      algorithm,
+    );
+  }
+
+  @UseGuards(OwnerGuard)
+  @Delete(':userId/algorithms/:algorithmId')
+  async removeAlgorithm(@Param() params: Record<string, any>) {
+    const userId = params.userId;
+    const algorithmId = params.algorithmId;
+    return await this.userService.removeUsersAlgorithm(userId, algorithmId);
+  }
+
+  // @UserGuard(AdminGuard)
+  @Get('algorithms')
+  async getAllAlgorithmsFlowChart() {
+    return await this.algorithmService.getAll();
   }
 }
