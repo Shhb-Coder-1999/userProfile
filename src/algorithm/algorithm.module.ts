@@ -9,6 +9,7 @@ import { AlgorithmService } from './algorithm.service';
       { name: Algorithm.name, schema: AlgorithmSchema },
     ]),
   ],
+  providers: [AlgorithmService],
   exports: [AlgorithmService],
 })
 export class AlgorithmModule {}

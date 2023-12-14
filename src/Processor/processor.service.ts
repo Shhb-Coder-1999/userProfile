@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import axios from 'axios';
 
 @Injectable()
@@ -7,8 +8,8 @@ export class ProcessorService {
   private runUrl: string;
   baseUrl: any;
   token: any;
-  constructor(private configService: any) {
-    this.baseUrl = this.configService.getOrThrow('processService.baseUrl');
+  constructor(private configService: ConfigService) {
+    this.baseUrl = this.configService.getOrThrow('processService.url');
     this.token = this.configService.getOrThrow('processService.token');
 
     const lastIdexOfBaseUrl = this.baseUrl.length - 1;

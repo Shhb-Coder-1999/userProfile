@@ -1,6 +1,7 @@
 http:
   host: ''
   port: 3000
-processorBaseUrl:
-  url:'test'
-  token:'token'
+  
+processService:
+  url: 'test'
+  token: 'token'

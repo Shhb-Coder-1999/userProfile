@@ -7,19 +7,22 @@ import { AuthModule } from './auth/auth.module';
 import { MongooseModule } from '@nestjs/mongoose';
 import { ConfigModule } from '@nestjs/config';
 import { UsersController } from './users/users.controller';
-import { AlgorithmService } from './algorithm/algorithm.service';
 import configuration from 'config/configuration';
+import { AlgorithmModule } from './algorithm/algorithm.module';
+import { ProcessorModule } from './Processor/processor.module';
 
 @Module({
   imports: [
     UsersModule,
     AuthModule,
+    AlgorithmModule,
+    ProcessorModule,
     ConfigModule.forRoot({
       load: [configuration],
     }),
     MongooseModule.forRoot('mongodb://127.0.0.1:27017/CBFMS'),
   ],
   controllers: [AppController, AuthController, UsersController],
-  providers: [AppService, AlgorithmService],
+  providers: [AppService],
 })
 export class AppModule {}
