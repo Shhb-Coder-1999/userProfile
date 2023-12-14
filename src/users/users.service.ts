@@ -1,15 +1,22 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  HttpException,
+  Injectable,
+  InternalServerErrorException,
+} from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { User } from './users.schema';
 import { AlgorithmService } from 'src/algorithm/algorithm.service';
 import { Algorithm } from 'src/algorithm/algorithm.schema';
+import { ProcessorService } from '../Processor/processor.service';
 
 @Injectable()
 export class UsersService {
   constructor(
     @InjectModel(User.name) private userModel: Model<User>,
     private algorithmService: AlgorithmService,
+    private processorService: ProcessorService,
   ) {}
 
   async register(userInformation: User) {
@@ -20,7 +27,7 @@ export class UsersService {
     return await this.userModel.findOne({ username: username }).exec();
   }
 
-  async attachChartsInformation(
+  async attachChartsIndicator(
     userId: string,
     chartId: string,
     chartProperty: any,
@@ -41,7 +48,50 @@ export class UsersService {
       .exec();
     return result;
   }
+  async attachAlgorithmFlowChart(
+    userId: string,
+    chartId: string,
+    algorithmId: any,
+  ) {
+    let result;
+    this.performTransaction(async () => {
+      const algorithmBody = await this.algorithmService.getUserAlgorithm(
+        userId,
+        algorithmId,
+      );
+      const responseProcessorService = await this.processorService.run(
+        algorithmBody,
+      );
+      const algorithmPath = chartId + '.algorithms';
+      result = await this.userModel
+        .findOneAndUpdate(
+          { username: userId },
+          {
+            $set: {
+              charts: {
+                [algorithmPath]: {
+                  [algorithmId]: responseProcessorService.processId,
+                },
+              },
+            },
+          },
+          {
+            upsert: true,
+            projection: {
+              username: 1,
+              ['charts.' + chartId]: 1,
+              _id: 0,
+            },
+          },
+        )
+        .exec();
+      return result;
+    });
+  }
 
+  async detachAlgorithm(userId: string, chartId: string, algorithmId: string) {
+    throw 'not Implemented';
+  }
   async getChartsInformation(userId: string, chartId: string) {
     const result = await this.userModel.findOne(
       {
@@ -57,14 +107,14 @@ export class UsersService {
     return await this.algorithmService.getUsersAlgorithms(userId);
   }
   async getUserAlgorithm(userId: string, algorithmId: string) {
-    return await this.algorithmService.getUserAlgorithms(userId, algorithmId);
+    return await this.algorithmService.getUserAlgorithm(userId, algorithmId);
   }
   async updateUsersAlgorithm(
     userId: string,
     algorithmId: string,
     algorithm: Algorithm,
   ) {
-    const algorithmKey = `algorithms.${algorithmId}`
+    const algorithmKey = `algorithms.${algorithmId}`;
     const foundUser = await this.userModel.findOne({
       username: userId,
       [algorithmKey]: {
@@ -79,5 +129,24 @@ export class UsersService {
 
   async removeUsersAlgorithm(userId: string, algorithmId: string) {
     return await this.algorithmService.remove(userId, algorithmId);
+  }
+
+  private async performTransaction(
+    transaction: () => Promise<Record<string, any>>,
+  ) {
+    const session = await this.userModel.startSession();
+    let result;
+    try {
+      result = await session.withTransaction(async () => {
+        const result = await transaction();
+        return result;
+      });
+      //
+    } catch (error) {
+      throw new InternalServerErrorException();
+    } finally {
+      await session.endSession();
+      return result;
+    }
   }
 }

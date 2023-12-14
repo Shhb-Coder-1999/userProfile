@@ -22,20 +22,33 @@ export class UsersController {
     private algorithmService: AlgorithmService,
   ) {}
 
-  @Patch(':userId/charts/:chartId')
-  attachSetupToChart(
+  @Patch(':userId/charts/:chartId/indicator')
+  attachIndicatorToChart(
     @Param() params: Record<string, any>,
     @Body() chartProperty,
   ) {
     const userId = params.userId;
     const chartId = params.chartId;
-    return this.userService.attachChartsInformation(
+    return this.userService.attachChartsIndicator(
       userId,
       chartId,
       chartProperty,
     );
   }
 
+  @Patch(':userId/charts/:chartId/algorithm')
+  attachAlgorithmToChart(
+    @Param() params: Record<string, any>,
+    @Body() chartProperty,
+  ) {
+    const userId = params.userId;
+    const chartId = params.chartId;
+    return this.userService.attachAlgorithmFlowChart(
+      userId,
+      chartId,
+      chartProperty,
+    );
+  }
   @Get(':userId/charts/:chartId')
   async chartInformation(@Param() params: Record<string, any>) {
     const userId = params.userId;

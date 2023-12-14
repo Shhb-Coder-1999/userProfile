@@ -20,7 +20,7 @@ export class AlgorithmService {
   async getAll() {
     return await this.algorithmModel.find({});
   }
-  async getUserAlgorithms(userId: string, algorithmId: string) {
+  async getUserAlgorithm(userId: string, algorithmId: string) {
     return await this.algorithmModel.findOne({
       name: algorithmId,
       username: userId,
