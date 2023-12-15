@@ -13,6 +13,7 @@ import { MustedIn } from '../auth/auth.mustedIn.guard';
 import { OwnerGuard } from 'src/auth/auth.owner.guard';
 import { AlgorithmService } from 'src/algorithm/algorithm.service';
 import { Algorithm } from 'src/algorithm/algorithm.schema';
+import { IsAdmin } from 'src/auth/auth.isAdmin.guard';
 
 @Controller('users')
 @UseGuards(MustedIn)
@@ -49,6 +50,8 @@ export class UsersController {
       chartProperty,
     );
   }
+
+  @UseGuards(OwnerGuard)
   @Get(':userId/charts/:chartId')
   async chartInformation(@Param() params: Record<string, any>) {
     const userId = params.userId;
@@ -95,9 +98,22 @@ export class UsersController {
     return await this.userService.removeUsersAlgorithm(userId, algorithmId);
   }
 
-  // @UserGuard(AdminGuard)
+  @UseGuards(IsAdmin)
   @Get('algorithms')
   async getAllAlgorithmsFlowChart() {
     return await this.algorithmService.getAll();
+  }
+
+  @UseGuards(IsAdmin)
+  @Get()
+  async getAllUsers() {
+    return await this.userService.getAll();
+  }
+
+  @UseGuards(IsAdmin)
+  @Delete(':userId')
+  async removeUser(@Param() params: Record<string, any>) {
+    const userId = params.userId;
+    this.userService.deleteUser(userId);
   }
 }

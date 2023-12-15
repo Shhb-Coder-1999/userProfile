@@ -22,6 +22,10 @@ export class OwnerGuard implements CanActivate {
       if (storedPayload?.username === sentPayload?.username) {
         return true;
       }
+
+      if (storedPayload?.role === 'admin') {
+        return true;
+      }
       response.status(HttpStatus.UNAUTHORIZED);
       return false;
     } catch (error) {

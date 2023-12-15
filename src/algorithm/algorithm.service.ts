@@ -45,4 +45,15 @@ export class AlgorithmService {
       name: algorithmId,
     });
   }
+
+  async getAllRunningAlgorithm() {
+    const algorithmsKeyPath = '$charts.algorithms';
+    return await this.algorithmModel.find(
+      {},
+      {
+        username: 1,
+        [algorithmsKeyPath]: 1,
+      },
+    );
+  }
 }
