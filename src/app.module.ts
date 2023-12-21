@@ -1,28 +1,20 @@
 import { Module } from '@nestjs/common';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
-import { UsersModule } from './users/users.module';
-import { AuthController } from './auth/auth.controller';
-import { AuthModule } from './auth/auth.module';
 import { MongooseModule } from '@nestjs/mongoose';
 import { ConfigModule } from '@nestjs/config';
-import { UsersController } from './users/users.controller';
 import configuration from 'config/configuration';
-import { AlgorithmModule } from './algorithm/algorithm.module';
-import { ProcessorModule } from './Processor/processor.module';
+import { ScheduleModule } from '@nestjs/schedule';
+// import redisModule from './redisClient';
 
 @Module({
   imports: [
-    UsersModule,
-    AuthModule,
-    AlgorithmModule,
-    ProcessorModule,
     ConfigModule.forRoot({
       load: [configuration],
     }),
-    MongooseModule.forRoot('mongodb://127.0.0.1:27017/CBFMS'),
+    ScheduleModule.forRoot(),
   ],
-  controllers: [AppController, AuthController, UsersController],
+  controllers: [AppController],
   providers: [AppService],
 })
 export class AppModule {}

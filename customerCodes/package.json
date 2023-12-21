@@ -1,0 +1,11 @@
+{
+  "name": "customerCodes",
+  "version": "1.0.0",
+  "main": "index.js",
+  "license": "MIT",
+  "dependencies": {
+    "nodemailer": "^6.9.7",
+    "redis": "^4.6.11",
+    "sendmail": "^1.6.1"
+  }
+}

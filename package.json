@@ -25,9 +25,11 @@
     "@nestjs/jwt": "^10.2.0",
     "@nestjs/mongoose": "^10.0.2",
     "@nestjs/platform-express": "^10.0.0",
+    "@nestjs/schedule": "^4.0.0",
     "axios": "^1.6.2",
     "js-yaml": "^4.1.0",
     "mongoose": "^8.0.1",
+    "redis": "^4.6.11",
     "reflect-metadata": "^0.1.13",
     "rxjs": "^7.8.1"
   },
@@ -75,6 +77,16 @@
     "testEnvironment": "node"
   },
   "main": "index.js",
-  "repository": "https://github.com/nestjs/typescript-starter.git",
-  "author": "Ali irvani <irvaniali79@gmail.com>"
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nestjs/typescript-starter.git"
+  },
+  "author": "Ali irvani <irvaniali79@gmail.com>",
+  "bugs": {
+    "url": "https://github.com/nestjs/typescript-starter/issues"
+  },
+  "homepage": "https://github.com/nestjs/typescript-starter#readme",
+  "directories": {
+    "test": "test"
+  }
 }
