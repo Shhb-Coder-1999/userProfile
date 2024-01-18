@@ -173,7 +173,7 @@ export class UsersService {
       },
       {
         $set: {
-          ['algorithms' + algorithmId]: true,
+          ['algorithms.' + algorithmId]: true,
         },
       },
     );
