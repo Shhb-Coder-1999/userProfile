@@ -28,7 +28,11 @@ export class AlgorithmService {
   }
 
   async getUsersAlgorithms(userId: string) {
-    return await this.algorithmModel.find({ username: userId });
+    return await this.algorithmModel.find(
+      { username: userId },
+      {
+        name: 1,
+    });
   }
 
   async update(userId: string, algorithm: Algorithm) {

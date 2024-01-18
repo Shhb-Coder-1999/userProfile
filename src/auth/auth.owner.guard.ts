@@ -17,7 +17,7 @@ export class OwnerGuard implements CanActivate {
     const response = context.switchToHttp().getResponse();
     const token = this.extractTokenFromHeader(request);
     try {
-      const sentPayload = { username: request.body?.userId };
+      const sentPayload = { username: request?.params?.userId};
       const storedPayload = await this.jwt.decode(token);
       if (storedPayload?.username === sentPayload?.username) {
         return true;

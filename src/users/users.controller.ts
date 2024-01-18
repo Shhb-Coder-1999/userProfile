@@ -5,6 +5,7 @@ import {
   Get,
   Param,
   Patch,
+  Post,
   Put,
   UseGuards,
 } from '@nestjs/common';
@@ -90,6 +91,21 @@ export class UsersController {
     );
   }
 
+  @UseGuards(OwnerGuard)
+  @Post(':userId/algorithms/:algorithmId')
+  async createAlgorithm(
+    @Param() params: Record<string, any>,
+    @Body() body: Record<string, any>,
+  ) {
+    const userId = params.userId;
+    const algorithmId = params.algorithmId;
+    const algorithm = body;
+    return await this.userService.createUserAlgorithm(
+      userId,
+      algorithmId,
+      algorithm,
+    );
+  }
   @UseGuards(OwnerGuard)
   @Delete(':userId/algorithms/:algorithmId')
   async removeAlgorithm(@Param() params: Record<string, any>) {

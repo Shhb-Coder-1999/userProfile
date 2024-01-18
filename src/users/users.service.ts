@@ -1,6 +1,5 @@
 import {
   BadRequestException,
-  HttpException,
   Injectable,
   InternalServerErrorException,
 } from '@nestjs/common';
@@ -130,7 +129,7 @@ export class UsersService {
       },
       { username: 1, ['charts.' + chartId]: 1, _id: 0 },
     );
-    return result;
+    return result?.charts?.[chartId] || {};
   }
 
   async getUsersAlgorithms(userId: string) {
@@ -157,8 +156,38 @@ export class UsersService {
     throw new BadRequestException();
   }
 
+  async createUserAlgorithm(
+    userId: string,
+    algorithmId: string,
+    algorithm: Record<string, any>,
+  ) {
+    const newAlgorithm = {
+      username: userId,
+      name: algorithmId,
+      body: algorithm,
+    };
+    const result = await this.algorithmService.create(newAlgorithm);
+    const result2 = await this.userModel.updateOne(
+      {
+        username: userId,
+      },
+      {
+        $set: {
+          ['algorithms' + algorithmId]: true,
+        },
+      },
+    );
+    return {
+      name: result.name,
+      username: result.username,
+    };
+  }
+
   async removeUsersAlgorithm(userId: string, algorithmId: string) {
-    return await this.algorithmService.remove(userId, algorithmId);
+    await this.algorithmService.remove(userId, algorithmId);
+    return {
+      status: 'success',
+    };
   }
 
   private async performTransaction(

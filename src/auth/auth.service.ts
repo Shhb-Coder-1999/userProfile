@@ -36,7 +36,12 @@ export class AuthService {
       throw new ConflictException();
     }
     if (pass == confirm) {
-      const newUser = { username, password: this.#encrypt(pass), charts: {} };
+      const newUser = {
+        username,
+        password: this.#encrypt(pass),
+        charts: {},
+        algorithms: {},
+      };
       const tmpResult = await this.usersService.register(newUser);
       const access_token = await this.jwtService.signAsync(newUser);
       const payload = { username: tmpResult.username, access_token };

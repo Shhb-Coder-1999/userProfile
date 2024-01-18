@@ -11,6 +11,8 @@ export class User {
   password: string;
   @Prop({ required: false, type: Object })
   charts: Record<string, any>;
+  @Prop({ required: false, type: Object })
+  algorithms: Record<string, any>;
 }
 
 export const UserSchema = SchemaFactory.createForClass(User);
