@@ -1,5 +1,5 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { HydratedDocument, SchemaType } from 'mongoose';
+import { HydratedDocument } from 'mongoose';
 
 export type UserDocument = HydratedDocument<User>;
 
@@ -13,6 +13,8 @@ export class User {
   charts: Record<string, any>;
   @Prop({ required: false, type: Object })
   algorithms: Record<string, any>;
+  @Prop({ required: true, type: String })
+  role: string;
 }
 
 export const UserSchema = SchemaFactory.createForClass(User);

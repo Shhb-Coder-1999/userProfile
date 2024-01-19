@@ -25,7 +25,7 @@ export class AuthService {
     if (!this.#isPassesEqual(user?.password, pass)) {
       throw new UnauthorizedException();
     }
-    const payload = { username: user.username };
+    const payload = { username: user.username, role: user.role };
     return {
       access_token: await this.jwtService.signAsync(payload),
     };
@@ -41,10 +41,15 @@ export class AuthService {
         password: this.#encrypt(pass),
         charts: {},
         algorithms: {},
+        role: 'user',
       };
       const tmpResult = await this.usersService.register(newUser);
       const access_token = await this.jwtService.signAsync(newUser);
-      const payload = { username: tmpResult.username, access_token };
+      const payload = {
+        username: tmpResult.username,
+        access_token,
+        role: tmpResult.role,
+      };
       return payload;
     }
     throw new BadRequestException(); // confirmation doesn't matched

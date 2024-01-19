@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { Module, OnModuleInit } from '@nestjs/common';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { UsersModule } from './users/users.module';
@@ -25,4 +25,10 @@ import { ProcessorModule } from './Processor/processor.module';
   controllers: [AppController, AuthController, UsersController],
   providers: [AppService],
 })
-export class AppModule {}
+export class AppModule implements OnModuleInit {
+  constructor(private readonly appService: AppService) {}
+
+  async onModuleInit() {
+    await this.appService.initAdmin();
+  }
+}

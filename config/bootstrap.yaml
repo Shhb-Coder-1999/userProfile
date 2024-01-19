@@ -1,7 +1,9 @@
 http:
   host: ''
   port: 3000
-  
+profile:
+  adminUsername: 'admin'
+  adminPwd: 'admin1234'
 processService:
   url: 'test'
   token: 'token'
