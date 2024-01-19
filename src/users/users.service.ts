@@ -63,35 +63,37 @@ export class UsersService {
       userId,
       algorithmId,
     );
-    const responseProcessorService = await this.processorService.run(
-      algorithmBody,
-    );
-    const algorithmPath = chartId + '.algorithms';
-    // eslint-disable-next-line prefer-const
-    result = await this.userModel
-      .findOneAndUpdate(
-        { username: userId },
-        {
-          $set: {
-            charts: {
-              [algorithmPath]: {
-                [algorithmId]: responseProcessorService.processId,
+    if (algorithmBody) {
+      const [chartName, period] = chartId.split('-');
+      await this.processorService.run(userId, algorithmId, chartName, period);
+
+      const algorithmPath = chartId + '.algorithms';
+      // eslint-disable-next-line prefer-const
+      result = await this.userModel
+        .findOneAndUpdate(
+          { username: userId },
+          {
+            $set: {
+              charts: {
+                [algorithmPath]: {
+                  [algorithmId]: 'ok',
+                },
               },
             },
           },
-        },
-        {
-          upsert: true,
-          projection: {
-            username: 1,
-            ['charts.' + chartId]: 1,
-            _id: 0,
+          {
+            upsert: true,
+            projection: {
+              username: 1,
+              ['charts.' + chartId]: 1,
+              _id: 0,
+            },
           },
-        },
-      )
-      .exec();
-    return result;
-    // });
+        )
+        .exec();
+      return result;
+    }
+    throw new BadRequestException();
   }
 
   async detachAlgorithm(userId: string, chartId: string, algorithmId: string) {
@@ -166,8 +168,9 @@ export class UsersService {
       name: algorithmId,
       body: algorithm,
     };
+    await this.processorService.create(userId, algorithmId, algorithm);
     const result = await this.algorithmService.create(newAlgorithm);
-    const result2 = await this.userModel.updateOne(
+    await this.userModel.updateOne(
       {
         username: userId,
       },

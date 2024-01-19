@@ -48,7 +48,7 @@ export class UsersController {
     return this.userService.attachAlgorithmFlowChart(
       userId,
       chartId,
-      chartProperty,
+      chartProperty.name,
     );
   }
 
@@ -131,5 +131,8 @@ export class UsersController {
   async removeUser(@Param() params: Record<string, any>) {
     const userId = params.userId;
     this.userService.deleteUser(userId);
+    return {
+      status: 'success',
+    };
   }
 }
