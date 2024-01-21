@@ -30,27 +30,30 @@ export class UsersService {
     return await this.userModel.findOne({ username: username }).exec();
   }
   async getAll() {
-    return await this.userModel.find({}).exec();
+    return await this.userModel.find({}, { password: 0 }).exec();
   }
   async attachChartsIndicator(
     userId: string,
     chartId: string,
     chartProperty: any,
   ) {
-    const result = await this.userModel
-      .findOneAndUpdate(
-        { username: userId },
-        { $set: { charts: { [chartId]: chartProperty } } },
-        {
-          upsert: true,
-          projection: {
-            username: 1,
-            ['charts.' + chartId]: 1,
-            _id: 0,
-          },
+    const indicatorPath = 'charts.' + chartId + '.indicators';
+    const result = await this.userModel.findOneAndUpdate(
+      { username: userId },
+      {
+        $set: {
+          [indicatorPath]: chartProperty.indicators,
         },
-      )
-      .exec();
+      },
+      {
+        new: true,
+        projection: {
+          username: 1,
+          [indicatorPath]: 1,
+          _id: 0,
+        },
+      },
+    );
     return result;
   }
   async attachAlgorithmFlowChart(
@@ -68,24 +71,20 @@ export class UsersService {
       const [chartName, period] = chartId.split('-');
       await this.processorService.run(userId, algorithmId, chartName, period);
 
-      const algorithmPath = chartId + '.algorithms';
+      const algorithmPath = 'charts.' + chartId + '.algorithms.' + algorithmId;
       // eslint-disable-next-line prefer-const
       result = await this.userModel.findOneAndUpdate(
         { username: userId },
         {
           $set: {
-            charts: {
-              [algorithmPath]: {
-                [algorithmId]: 'running',
-              },
-            },
+            [algorithmPath]: 'running',
           },
         },
         {
-          upsert: true,
+          new: true,
           projection: {
             username: 1,
-            ['charts.' + chartId]: 1,
+            [algorithmPath]: 1,
             _id: 0,
           },
         },
@@ -108,16 +107,27 @@ export class UsersService {
         [chartKeyPath]: 1,
       },
     );
-    const processId = result.charts[chartId].algorithms[algorithmId];
-    const responseProcessorService = await this.processorService.stop(
-      processId,
-    );
-    await this.userModel.findOneAndDelete({
-      username: userId,
-      [chartKeyPath]: { $exists: true },
-    });
-    //});
-    return responseProcessorService;
+    if (result) {
+      const [chartName, period] = chartId.split('-');
+      result.charts[chartId].algorithms[algorithmId];
+      await this.processorService.stop(userId, algorithmId, chartName, period);
+      await this.userModel.findOneAndUpdate(
+        {
+          username: userId,
+          [chartKeyPath]: { $exists: true },
+        },
+        {
+          $unset: {
+            [chartKeyPath]: 0,
+          },
+        },
+      );
+      //});
+      return {
+        status: 'success',
+      };
+    }
+    throw new BadRequestException();
   }
   async getAllRunningAlgorithm() {
     return await this.algorithmService.getAllRunningAlgorithm();
@@ -130,6 +140,7 @@ export class UsersService {
       },
       { username: 1, ['charts.' + chartId]: 1, _id: 0 },
     );
+
     return result?.charts?.[chartId] || {};
   }
 
@@ -151,7 +162,8 @@ export class UsersService {
     });
     if (foundUser?.username) {
       await this.processorService.create(userId, algorithmId, algorithm);
-      return await this.algorithmService.update(userId, algorithm);
+      const res = await this.algorithmService.update(userId, algorithm);
+      return res;
     }
     throw new BadRequestException();
   }

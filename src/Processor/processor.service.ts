@@ -117,13 +117,18 @@ export class ProcessorService {
     });
   }
   async run(userId, algorithmId, chartId, period) {
+    const periodMap = {
+      hour: '1',
+      day: '24',
+      week: '168',
+    };
     return await axios.patch(
       this.runUrl,
       {
         userId,
         algorithmId,
         chartId,
-        period,
+        period: periodMap[period] || '168',
       },
       {
         headers: {
@@ -133,10 +138,18 @@ export class ProcessorService {
     );
   }
 
-  async stop(processId: string) {
+  async stop(userId, algorithmId, chartId, period) {
+    const periodMap = {
+      hour: '1',
+      day: '24',
+      week: '168',
+    };
     return await axios.delete(this.stopUrl, {
-      headers: {
-        token: this.token,
+      data: {
+        userId,
+        algorithmId,
+        chartId,
+        period: periodMap[period] || '168',
       },
     });
   }

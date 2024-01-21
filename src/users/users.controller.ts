@@ -25,6 +25,7 @@ export class UsersController {
   ) {}
 
   @Patch(':userId/charts/:chartId/indicator')
+  @UseGuards(OwnerGuard)
   attachIndicatorToChart(
     @Param() params: Record<string, any>,
     @Body() chartProperty,
@@ -39,6 +40,7 @@ export class UsersController {
   }
 
   @Patch(':userId/charts/:chartId/algorithm')
+  @UseGuards(OwnerGuard)
   attachAlgorithmToChart(
     @Param() params: Record<string, any>,
     @Body() chartProperty,
@@ -46,6 +48,22 @@ export class UsersController {
     const userId = params.userId;
     const chartId = params.chartId;
     return this.userService.attachAlgorithmFlowChart(
+      userId,
+      chartId,
+      chartProperty.name,
+    );
+  }
+
+
+  @UseGuards(OwnerGuard)
+  @Delete(':userId/charts/:chartId/algorithm')
+  async detachAlgorithm(
+    @Param() params: Record<string, any>,
+    @Body() chartProperty,
+  ) {
+    const userId = params.userId;
+    const chartId = params.chartId;
+    return this.userService.detachAlgorithm(
       userId,
       chartId,
       chartProperty.name,
@@ -114,19 +132,23 @@ export class UsersController {
     return await this.userService.removeUsersAlgorithm(userId, algorithmId);
   }
 
-  @UseGuards(IsAdmin)
+  @UseGuards(IsAdmin, OwnerGuard)
   @Get('algorithms')
   async getAllAlgorithmsFlowChart() {
     return await this.algorithmService.getAll();
   }
-
-  @UseGuards(IsAdmin)
+  @UseGuards(IsAdmin, OwnerGuard)
+  @Get('algorithms/running')
+  async getAllRunningAlgorithmsFlowChart() {
+    return await this.algorithmService.getAllRunningAlgorithm();
+  }
+  @UseGuards(IsAdmin, OwnerGuard)
   @Get()
   async getAllUsers() {
     return await this.userService.getAll();
   }
 
-  @UseGuards(IsAdmin)
+  @UseGuards(IsAdmin, OwnerGuard)
   @Delete(':userId')
   async removeUser(@Param() params: Record<string, any>) {
     const userId = params.userId;
