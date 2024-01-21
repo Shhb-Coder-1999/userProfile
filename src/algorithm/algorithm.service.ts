@@ -21,10 +21,12 @@ export class AlgorithmService {
     return await this.algorithmModel.find({});
   }
   async getUserAlgorithm(userId: string, algorithmId: string) {
-    return await this.algorithmModel.findOne({
-      name: algorithmId,
-      username: userId,
-    });
+    return (
+      (await this.algorithmModel.findOne({
+        name: algorithmId,
+        username: userId,
+      })) || {}
+    );
   }
 
   async getUsersAlgorithms(userId: string) {
@@ -32,7 +34,8 @@ export class AlgorithmService {
       { username: userId },
       {
         name: 1,
-    });
+      },
+    );
   }
 
   async update(userId: string, algorithm: Algorithm) {

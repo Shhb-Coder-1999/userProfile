@@ -2,7 +2,7 @@ http:
   host: ''
   port: 3000
 profile:
-  adminUsername: 'admin'
+  adminUsername: 'irvaniali79@gmail.com'
   adminPwd: 'admin1234'
 processService:
   url: 'http://127.0.0.1:3001'

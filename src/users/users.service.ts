@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ConflictException,
   Injectable,
   InternalServerErrorException,
 } from '@nestjs/common';
@@ -69,28 +70,26 @@ export class UsersService {
 
       const algorithmPath = chartId + '.algorithms';
       // eslint-disable-next-line prefer-const
-      result = await this.userModel
-        .findOneAndUpdate(
-          { username: userId },
-          {
-            $set: {
-              charts: {
-                [algorithmPath]: {
-                  [algorithmId]: 'ok',
-                },
+      result = await this.userModel.findOneAndUpdate(
+        { username: userId },
+        {
+          $set: {
+            charts: {
+              [algorithmPath]: {
+                [algorithmId]: 'running',
               },
             },
           },
-          {
-            upsert: true,
-            projection: {
-              username: 1,
-              ['charts.' + chartId]: 1,
-              _id: 0,
-            },
+        },
+        {
+          upsert: true,
+          projection: {
+            username: 1,
+            ['charts.' + chartId]: 1,
+            _id: 0,
           },
-        )
-        .exec();
+        },
+      );
       return result;
     }
     throw new BadRequestException();
@@ -148,11 +147,10 @@ export class UsersService {
     const algorithmKey = `algorithms.${algorithmId}`;
     const foundUser = await this.userModel.findOne({
       username: userId,
-      [algorithmKey]: {
-        $exists: true,
-      },
+      [algorithmKey]: true,
     });
-    if (foundUser) {
+    if (foundUser?.username) {
+      await this.processorService.create(userId, algorithmId, algorithm);
       return await this.algorithmService.update(userId, algorithm);
     }
     throw new BadRequestException();
@@ -169,7 +167,15 @@ export class UsersService {
       body: algorithm,
     };
     await this.processorService.create(userId, algorithmId, algorithm);
-    const result = await this.algorithmService.create(newAlgorithm);
+    let result;
+    try {
+      result = await this.algorithmService.create(newAlgorithm);
+    } catch (error) {
+      if (error.code == 11000) {
+        throw new ConflictException();
+      }
+      throw new InternalServerErrorException();
+    }
     await this.userModel.updateOne(
       {
         username: userId,
