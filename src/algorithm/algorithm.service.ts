@@ -41,7 +41,7 @@ export class AlgorithmService {
   async update(userId: string, algorithm: Algorithm) {
     return await this.algorithmModel.findOneAndUpdate(
       { username: userId, name: algorithm.name },
-      { $set: algorithm },
+      { $set: { body: algorithm } },
       { upsert: true },
     );
   }
