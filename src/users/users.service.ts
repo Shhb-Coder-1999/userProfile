@@ -30,7 +30,31 @@ export class UsersService {
     return await this.userModel.findOne({ username: username }).exec();
   }
   async getAll() {
-    return await this.userModel.find({}, { password: 0 }).exec();
+    return await this.userModel
+      .find({}, { _id: 0, __v: 0, password: 0 })
+      .exec();
+  }
+
+  async getAllRunningAlgorithm() {
+    return await this.userModel.find(
+      {
+        charts: { $exists: 1 },
+      },
+      {
+        _id: 0,
+        username: 1,
+        runningAlgorithms: {
+          $map: {
+            input: { $objectToArray: '$charts' },
+            as: 'chart',
+            in: {
+              chart: '$$chart.k',
+              names: '$$chart.v.algorithms',
+            },
+          },
+        },
+      },
+    );
   }
   async attachChartsIndicator(
     userId: string,
@@ -129,9 +153,38 @@ export class UsersService {
     }
     throw new BadRequestException();
   }
-  async getAllRunningAlgorithm() {
-    return await this.algorithmService.getAllRunningAlgorithm();
+  /*   async detachAlgorithmByNameAndChart(chartId: string, algorithmId: string) {
+    const chartKeyPath = 'charts.' + chartId + '.algorithms.' + algorithmId;
+    const result = await this.userModel.findOne({
+      [chartKeyPath]: { $exists: 1 },
+    });
+    if (result) {
+      const [chartName, period] = chartId.split('-');
+      await this.processorService.stop(
+        result.username,
+        algorithmId,
+        chartName,
+        period,
+      );
+      await this.userModel.findOne(
+        {
+          username: result.username,
+          [chartKeyPath]: { $exists: 1 },
+        },
+        {
+          $unset: {
+            [chartKeyPath]: 0,
+          },
+        },
+      );
+      return {
+        status: 'success',
+      };
+    }
+    throw new BadRequestException();
   }
+ */
+
   async getChartsInformation(userId: string, chartId: string) {
     const result = await this.userModel.findOne(
       {

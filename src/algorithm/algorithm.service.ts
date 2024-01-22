@@ -18,7 +18,14 @@ export class AlgorithmService {
   }
 
   async getAll() {
-    return await this.algorithmModel.find({});
+    return await this.algorithmModel.find(
+      {},
+      {
+        _id: 0,
+        name: 1,
+        username: 1,
+      },
+    );
   }
   async getUserAlgorithm(userId: string, algorithmId: string) {
     return (
@@ -51,16 +58,5 @@ export class AlgorithmService {
       username: userId,
       name: algorithmId,
     });
-  }
-
-  async getAllRunningAlgorithm() {
-    const algorithmsKeyPath = '$charts.algorithms';
-    return await this.algorithmModel.find(
-      {},
-      {
-        username: 1,
-        [algorithmsKeyPath]: 1,
-      },
-    );
   }
 }

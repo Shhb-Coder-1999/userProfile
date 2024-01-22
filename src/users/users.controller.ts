@@ -54,7 +54,6 @@ export class UsersController {
     );
   }
 
-
   @UseGuards(OwnerGuard)
   @Delete(':userId/charts/:chartId/algorithm')
   async detachAlgorithm(
@@ -63,11 +62,8 @@ export class UsersController {
   ) {
     const userId = params.userId;
     const chartId = params.chartId;
-    return this.userService.detachAlgorithm(
-      userId,
-      chartId,
-      chartProperty.name,
-    );
+    const algorithmId: string = chartProperty.name;
+    return this.userService.detachAlgorithm(userId, chartId, algorithmId);
   }
 
   @UseGuards(OwnerGuard)
@@ -140,8 +136,21 @@ export class UsersController {
   @UseGuards(IsAdmin, OwnerGuard)
   @Get('algorithms/running')
   async getAllRunningAlgorithmsFlowChart() {
-    return await this.algorithmService.getAllRunningAlgorithm();
+    return await this.userService.getAllRunningAlgorithm();
   }
+
+  @UseGuards(IsAdmin)
+  @Delete('/charts/:chartId/algorithm')
+  async detachUserAlgorithmByAdmin(
+    @Param() params: Record<string, any>,
+    @Body() chartProperty,
+  ) {
+    const chartId = params.chartId;
+    const algorithmId = chartProperty.name;
+    const userOwner = chartProperty.username;
+    return this.userService.detachAlgorithm(userOwner, chartId, algorithmId);
+  }
+
   @UseGuards(IsAdmin, OwnerGuard)
   @Get()
   async getAllUsers() {
